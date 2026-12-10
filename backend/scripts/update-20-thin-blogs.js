@@ -974,7 +974,10 @@ async function run() {
   console.log('Connected to MongoDB');
 
   let updatedCount = 0;
-  for (const item of posts) {
+  const baseDate = new Date('2026-12-10T09:00:00.000Z');
+  for (let i = 0; i < posts.length; i++) {
+    const item = posts[i];
+    const pubDate = new Date(baseDate.getTime() - i * 24 * 60 * 60 * 1000);
     const res = await BlogPost.updateOne(
       { slug: item.slug },
       {
@@ -987,6 +990,7 @@ async function run() {
           author: 'Weekend Travellers Editorial Team',
           content: JSON.stringify(item.content),
           faqs: item.faqs,
+          publishedDate: pubDate,
           updatedAt: new Date(),
         },
       }
