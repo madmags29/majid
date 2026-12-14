@@ -9,7 +9,7 @@ class ApiClient {
   final LocalStorageService _storage;
 
   ApiClient(this._storage) {
-    final baseUrl = dotenv.env['API_BASE_URL'] ?? 'https://api.weekendtravellers.com';
+    final baseUrl = dotenv.env['API_BASE_URL'] ?? 'https://weekendtravellers.com';
     
     _dio = Dio(
       BaseOptions(

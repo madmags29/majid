@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -16,10 +18,209 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  static const String _googleServerClientId =
+      '419653061982-jobcsgpdmenhfhp4rr0jekf65oc3nr4l.apps.googleusercontent.com';
+
   late String _budgetStyle;
   late String _transportMode;
   late List<String> _themes;
   late Map<String, bool> _notifications;
+  bool _isSigningIn = false;
+  bool _googleInitialized = false;
+
+  Future<void> _signInWithGoogle() async {
+    if (_isSigningIn) return;
+    setState(() => _isSigningIn = true);
+    try {
+      if (!_googleInitialized) {
+        await GoogleSignIn.instance.initialize(
+          serverClientId: _googleServerClientId,
+        );
+        _googleInitialized = true;
+      }
+
+      final account = await GoogleSignIn.instance.authenticate();
+      final idToken = account.authentication.idToken;
+      if (idToken == null || idToken.isEmpty) {
+        throw Exception('Google did not return an ID token.');
+      }
+
+      final apiClient = ref.read(apiClientProvider);
+      final response = await apiClient.post(
+        '/api/auth/google',
+        data: {'idToken': idToken},
+      );
+
+      final data = response.data as Map<String, dynamic>;
+      final token = data['token'] as String?;
+      final user = data['user'] as Map<String, dynamic>?;
+      if (token == null || user == null) {
+        throw Exception(data['message']?.toString() ?? 'Invalid login response');
+      }
+
+      final storage = ref.read(localStorageProvider);
+      await storage.setUserToken(token);
+      await storage.setUserData(user);
+      await storage.setGuest(false);
+
+      if (!mounted) return;
+      setState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Signed in as ${user['name'] ?? user['email']}')),
+      );
+    } on GoogleSignInException catch (e) {
+      if (!mounted) return;
+      final msg = e.code == GoogleSignInExceptionCode.canceled
+          ? 'Google sign-in cancelled'
+          : 'Google sign-in failed (${e.code.name}): ${e.description ?? ''}'.trim();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final serverMsg = (e.response?.data is Map)
+          ? (e.response?.data['message']?.toString())
+          : null;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(serverMsg ?? 'Unable to verify Gmail login with server.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Google sign-in failed: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSigningIn = false);
+    }
+  }
+
+  Future<void> _openEmailAuthSheet(BuildContext context) async {
+    final nameCtrl = TextEditingController();
+    final emailCtrl = TextEditingController();
+    final passCtrl = TextEditingController();
+    bool isSignup = false;
+    bool submitting = false;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                20,
+                20,
+                MediaQuery.of(ctx).viewInsets.bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isSignup ? 'Create Account' : 'Sign In with Email',
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 14),
+                  if (isSignup) ...[
+                    TextField(
+                      controller: nameCtrl,
+                      decoration: const InputDecoration(labelText: 'Full Name'),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  TextField(
+                    controller: emailCtrl,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(labelText: 'Email Address'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: passCtrl,
+                    obscureText: true,
+                    decoration: const InputDecoration(labelText: 'Password'),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: submitting
+                          ? null
+                          : () async {
+                              final email = emailCtrl.text.trim();
+                              final pass = passCtrl.text;
+                              final name = nameCtrl.text.trim();
+                              if (email.isEmpty || pass.isEmpty || (isSignup && name.isEmpty)) {
+                                return;
+                              }
+                              setSheetState(() => submitting = true);
+                              try {
+                                final apiClient = ref.read(apiClientProvider);
+                                final res = await apiClient.post(
+                                  isSignup ? '/api/auth/register' : '/api/auth/login',
+                                  data: isSignup
+                                      ? {'name': name, 'email': email, 'password': pass}
+                                      : {'email': email, 'password': pass},
+                                );
+                                final data = res.data as Map<String, dynamic>;
+                                final token = data['token'] as String?;
+                                final user = data['user'] as Map<String, dynamic>?;
+                                if (token != null && user != null) {
+                                  final storage = ref.read(localStorageProvider);
+                                  await storage.setUserToken(token);
+                                  await storage.setUserData(user);
+                                  await storage.setGuest(false);
+                                  if (ctx.mounted) Navigator.pop(ctx);
+                                  if (mounted) {
+                                    setState(() {});
+                                    ScaffoldMessenger.of(this.context).showSnackBar(
+                                      SnackBar(content: Text('Signed in as ${user['name'] ?? user['email']}')),
+                                    );
+                                  }
+                                }
+                              } on DioException catch (e) {
+                                final msg = (e.response?.data is Map)
+                                    ? e.response?.data['message']?.toString()
+                                    : null;
+                                if (ctx.mounted) {
+                                  ScaffoldMessenger.of(ctx).showSnackBar(
+                                    SnackBar(content: Text(msg ?? 'Authentication failed')),
+                                  );
+                                }
+                              } finally {
+                                if (ctx.mounted) setSheetState(() => submitting = false);
+                              }
+                            },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                      child: Text(
+                        submitting ? 'Please wait...' : (isSignup ? 'Create Account' : 'Sign In'),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => setSheetState(() => isSignup = !isSignup),
+                      child: Text(isSignup
+                          ? 'Already have an account? Sign In'
+                          : "Don't have an account? Sign Up"),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 
   @override
   void initState() {
@@ -276,6 +477,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     if (confirmed != true) return;
 
+    try {
+      await GoogleSignIn.instance.signOut();
+    } catch (_) {}
+
     final storage = ref.read(localStorageProvider);
     await storage.setUserToken(null);
     await storage.setUserData(null);
@@ -443,6 +648,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       _buildStatColumn('$recentCount', 'Recent Searches', isDark),
                     ],
                   ),
+                  if (isGuest || displayEmail == null) ...[
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _isSigningIn ? null : _signInWithGoogle,
+                        icon: const Icon(Icons.g_mobiledata_rounded, size: 24),
+                        label: Text(
+                          _isSigningIn ? 'Signing in...' : 'Continue with Google (Gmail)',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: Colors.black87,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            side: BorderSide(color: Colors.grey.shade300),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () => _openEmailAuthSheet(context),
+                      child: const Text('Or sign in with Email & Password'),
+                    ),
+                  ],
                 ],
               ),
             ),
