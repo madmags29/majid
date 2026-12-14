@@ -16,8 +16,20 @@ const transporter = nodemailer.createTransport({
     },
 });
 
+const escapeHtml = (str: string = '') =>
+    str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
 const sendEmail = async (data: any) => {
     console.log('--- Sending Notification Email ---');
+    const safeName = escapeHtml(data.name);
+    const safeEmail = escapeHtml(data.email);
+    const safePhone = escapeHtml(data.phone || 'Not provided');
+    const safeComment = escapeHtml(data.comment).replace(/\n/g, '<br>');
     try {
         await transporter.sendMail({
             from: `"Contact Form" <${process.env.SMTP_USER}>`,
@@ -27,16 +39,16 @@ const sendEmail = async (data: any) => {
             text: `
 Name: ${data.name}
 Email: ${data.email}
-Phone: ${data.phone}
+Phone: ${data.phone || 'Not provided'}
 Message: ${data.comment}
             `,
             html: `
 <h3>New Contact Form Submission</h3>
-<p><strong>Name:</strong> ${data.name}</p>
-<p><strong>Email:</strong> ${data.email}</p>
-<p><strong>Phone:</strong> ${data.phone}</p>
+<p><strong>Name:</strong> ${safeName}</p>
+<p><strong>Email:</strong> ${safeEmail}</p>
+<p><strong>Phone:</strong> ${safePhone}</p>
 <p><strong>Message:</strong></p>
-<p>${data.comment.replace(/\n/g, '<br>')}</p>
+<p>${safeComment}</p>
             `,
         });
         console.log('Email sent successfully');
@@ -53,7 +65,7 @@ router.post(
     [
         body('name').trim().notEmpty().withMessage('Name is required'),
         body('email').isEmail().withMessage('Valid email is required'),
-        body('phone').trim().notEmpty().withMessage('Phone number is required'),
+        body('phone').optional({ checkFalsy: true }).trim(),
         body('comment').trim().notEmpty().withMessage('Comment is required'),
         // Honeypot check
         body('website').custom((value: string) => {

@@ -47,5 +47,13 @@ assert.ok(!layoutSrc.includes("addressCountry: 'US'"), 'layout.tsx must not cont
 const configSrc = fs.readFileSync(path.join(ROOT, 'lib/config.ts'), 'utf8');
 assert.ok(configSrc.includes("NODE_ENV === 'production'"), 'lib/config.ts must handle production API_URL');
 
-console.log(`QA regression passed: ${files.length} files checked, 0 unsupported claims, layout & config verified.`);
+for (const privRoute of ['app/profile/layout.tsx', 'app/reset-password/layout.tsx', 'app/trips/page.tsx']) {
+  const src = fs.readFileSync(path.join(ROOT, privRoute), 'utf8');
+  assert.ok(src.includes('index: false'), `${privRoute} must set robots index: false`);
+}
+
+const resetSrc = fs.readFileSync(path.join(ROOT, 'app/reset-password/page.tsx'), 'utf8');
+assert.ok(!/\balert\s*\(/.test(resetSrc), 'reset-password/page.tsx must use toast instead of alert()');
+
+console.log(`QA regression passed: ${files.length} files checked, 0 unsupported claims, private noindex & config verified.`);
 

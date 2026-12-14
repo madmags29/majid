@@ -11,7 +11,11 @@ export const metadata: Metadata = {
         title: 'Saved Trips & Itineraries | Your Custom Weekend Getaways',
         description: 'View and manage your saved weekend getaways and travel plans. Keep all your curated AI itineraries natively stored.',
         type: 'website',
-    }
+    },
+    robots: {
+        index: false,
+        follow: false,
+    },
 };
 
 export default function TripsPage() {

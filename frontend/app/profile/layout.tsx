@@ -9,6 +9,10 @@ export const metadata: Metadata = {
     alternates: {
         canonical: '/profile',
     },
+    robots: {
+        index: false,
+        follow: false,
+    },
 };
 
 export default function ProfileLayout({

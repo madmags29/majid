@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Lock, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 
 function ResetPasswordForm() {
     const searchParams = useSearchParams();
@@ -18,13 +19,18 @@ function ResetPasswordForm() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
+        if (password.length < 6) {
+            toast.error('Password must be at least 6 characters.');
+            return;
+        }
+
         if (password !== confirmPassword) {
-            alert("Passwords don't match");
+            toast.error("Passwords don't match");
             return;
         }
 
         if (!token) {
-            alert('Invalid token');
+            toast.error('Invalid reset token.');
             return;
         }
 
@@ -40,12 +46,12 @@ function ResetPasswordForm() {
             const data = await res.json();
             if (!res.ok) throw new Error(data.message);
 
-            alert('Password reset successfully! You can now login.');
+            toast.success('Password reset successfully! You can now login.');
             router.push('/');
 
         } catch (error) {
             console.error('Reset Error:', error);
-            alert((error as Error).message);
+            toast.error((error as Error).message || 'Failed to reset password.');
         } finally {
             setIsLoading(false);
         }
@@ -57,7 +63,7 @@ function ResetPasswordForm() {
         <div className="min-h-screen bg-black flex items-center justify-center p-4">
             <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden p-8">
                 <div className="text-center mb-8">
-                    <h2 className="text-2xl font-bold text-white mb-2">Reset Password</h2>
+                    <h1 className="text-2xl font-bold text-white mb-2">Reset Password</h1>
                     <p className="text-slate-400 text-sm">Enter your new password below</p>
                 </div>
 
@@ -76,6 +82,7 @@ function ResetPasswordForm() {
                             <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
                                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white"
                             >
                                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
