@@ -36,7 +36,7 @@ export default function InnerHeader({
     actions
 }: InnerHeaderProps) {
     const router = useRouter();
-    const [user, setUser] = useState<{ name: string, email: string } | null>(null);
+    const [user, setUser] = useState<{ name: string, email: string, picture?: string } | null>(null);
     const [isAuthOpen, setIsAuthOpen] = useState(false);
 
     useEffect(() => {
@@ -124,10 +124,15 @@ export default function InnerHeader({
                 {user ? (
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="relative h-9 w-9 rounded-full ring-2 ring-blue-500/20 hover:ring-blue-500/40 transition-all p-0 overflow-hidden shrink-0">
-                                <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-xs">
-                                    {user.name.charAt(0)}
-                                </div>
+                            <Button variant="ghost" aria-label="User profile menu" className="relative h-9 w-9 rounded-full ring-2 ring-blue-500/20 hover:ring-blue-500/40 transition-all p-0 overflow-hidden shrink-0">
+                                {user.picture ? (
+                                    /* eslint-disable-next-line @next/next/no-img-element */
+                                    <img src={user.picture} alt={user.name} className="w-full h-full object-cover" />
+                                ) : (
+                                    <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-xs">
+                                        {user.name.charAt(0).toUpperCase()}
+                                    </div>
+                                )}
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-56 bg-slate-900 border-slate-800 text-slate-200">
@@ -138,6 +143,12 @@ export default function InnerHeader({
                                 </div>
                             </DropdownMenuLabel>
                             <DropdownMenuSeparator className="bg-slate-800" />
+                            <DropdownMenuItem asChild className="focus:bg-slate-800 focus:text-white cursor-pointer">
+                                <Link href="/profile" className="flex items-center w-full">
+                                    <User className="mr-2 h-4 w-4" />
+                                    <span>My Profile</span>
+                                </Link>
+                            </DropdownMenuItem>
                             <DropdownMenuItem asChild className="focus:bg-slate-800 focus:text-white cursor-pointer">
                                 <Link href="/trips" className="flex items-center w-full">
                                     <Calendar className="mr-2 h-4 w-4" />

@@ -1,19 +1,31 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, User, Lock, Save, Camera, Loader2, Mail, Shield } from 'lucide-react';
+import { User, Lock, Save, Camera, Loader2, Mail, Shield, LogIn, Map, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import InnerHeader from '@/components/InnerHeader';
+import dynamic from 'next/dynamic';
+
+const AuthModal = dynamic(() => import('@/components/AuthModal'), { ssr: false });
+
+interface ProfileUser {
+    id?: string;
+    _id?: string;
+    name: string;
+    email: string;
+    picture?: string;
+    googleId?: string;
+    hasPassword?: boolean;
+}
 
 export default function ProfilePage() {
-    const router = useRouter();
-    const [user, setUser] = useState<{ id: string, name: string, email: string, picture?: string } | null>(null);
+    const [user, setUser] = useState<ProfileUser | null>(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [activeTab, setActiveTab] = useState<'general' | 'security'>('general');
+    const [isAuthOpen, setIsAuthOpen] = useState(false);
 
     // Form States
     const [name, setName] = useState('');
@@ -25,40 +37,48 @@ export default function ProfilePage() {
     const [confirmPassword, setConfirmPassword] = useState('');
     const [imgError, setImgError] = useState(false);
 
-    useEffect(() => {
+    const fetchUserData = useCallback(async () => {
         const token = localStorage.getItem('token');
         if (!token) {
-            router.push('/');
+            setUser(null);
+            setLoading(false);
             return;
         }
 
-        const fetchUserData = async (token: string) => {
-            try {
-                const { API_URL } = await import('@/lib/config');
-                const res = await fetch(`${API_URL}/api/auth/me`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
+        setLoading(true);
+        try {
+            const { API_URL } = await import('@/lib/config');
+            const res = await fetch(`${API_URL}/api/auth/me`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
 
-                if (res.ok) {
-                    const data = await res.json();
-                    setUser(data);
-                    setName(data.name);
-                    setPicture(data.picture || '');
-                } else {
-                    toast.error('Failed to load profile');
-                    localStorage.removeItem('token'); // Clear invalid token
-                    router.push('/');
-                }
-            } catch (error) {
-                console.error(error);
-                toast.error('Connection error');
-            } finally {
-                setLoading(false);
+            if (res.ok) {
+                const data = await res.json();
+                setUser(data);
+                setName(data.name || '');
+                setPicture(data.picture || '');
+                setImgError(false);
+            } else {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                setUser(null);
             }
-        };
+        } catch (error) {
+            console.error(error);
+            toast.error('Unable to load profile. Please check your connection.');
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
-        fetchUserData(token);
-    }, [router]);
+    useEffect(() => {
+        fetchUserData();
+        const onStorage = () => {
+            fetchUserData();
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+    }, [fetchUserData]);
 
     const handleUpdateProfile = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -147,13 +167,62 @@ export default function ProfilePage() {
         );
     }
 
-    if (!user) return null;
+    if (!user) {
+        return (
+            <div className="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col">
+                <InnerHeader title="Profile Settings" subtitle="Account & Security" showBack backHref="/" />
+                <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+                <main className="flex-1 flex items-center justify-center p-6">
+                    <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-5 shadow-2xl">
+                        <div className="w-16 h-16 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center mx-auto">
+                            <User className="w-8 h-8 text-blue-400" />
+                        </div>
+                        <h1 className="text-2xl font-bold text-white">Sign In to View Your Profile</h1>
+                        <p className="text-sm text-slate-400 leading-relaxed">
+                            Sign in with your Google (Gmail) account or email to update your profile, manage saved trips, and sync itineraries across devices.
+                        </p>
+                        <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                            <Button
+                                onClick={() => setIsAuthOpen(true)}
+                                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 rounded-xl"
+                            >
+                                <LogIn className="w-4 h-4 mr-2" /> Sign In / Continue with Google
+                            </Button>
+                            <Link href="/">
+                                <Button variant="outline" className="w-full border-slate-700 text-slate-300 hover:bg-slate-800 rounded-xl">
+                                    Back Home
+                                </Button>
+                            </Link>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-slate-950 text-slate-100 font-sans">
             <InnerHeader title="Profile Settings" subtitle="Account & Security" showBack backHref="/" />
 
-            <main className="max-w-4xl mx-auto p-6 md:p-10">
+            <main className="max-w-4xl mx-auto p-6 md:p-10 space-y-8">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-6">
+                    <div>
+                        <h1 className="text-3xl font-bold text-white tracking-tight">Profile Settings</h1>
+                        <p className="text-sm text-slate-400 mt-1">Manage your account details, avatar, and password.</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2.5">
+                        <Link href="/trips">
+                            <Button variant="outline" size="sm" className="border-slate-700 text-slate-200 hover:bg-slate-800 rounded-xl">
+                                <Map className="w-4 h-4 mr-2 text-blue-400" /> My Saved Trips
+                            </Button>
+                        </Link>
+                        <Link href="/chat">
+                            <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl">
+                                <Sparkles className="w-4 h-4 mr-2" /> Plan a Trip
+                            </Button>
+                        </Link>
+                    </div>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-[250px_1fr] gap-8">
                     {/* Sidebar */}
                     <aside className="space-y-2">
@@ -278,20 +347,27 @@ export default function ProfilePage() {
                                 </div>
 
                                 <form onSubmit={handleChangePassword} className="space-y-6 max-w-md">
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-medium text-slate-300">Current Password</label>
-                                        <div className="relative">
-                                            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                                            <input
-                                                type="password"
-                                                value={currentPassword}
-                                                onChange={(e) => setCurrentPassword(e.target.value)}
-                                                className="w-full bg-slate-950 border border-slate-700/50 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
-                                                required
-                                                placeholder="••••••••"
-                                            />
+                                    {user.hasPassword !== false && (
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-medium text-slate-300">Current Password</label>
+                                            <div className="relative">
+                                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                                                <input
+                                                    type="password"
+                                                    value={currentPassword}
+                                                    onChange={(e) => setCurrentPassword(e.target.value)}
+                                                    className="w-full bg-slate-950 border border-slate-700/50 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50"
+                                                    required
+                                                    placeholder="••••••••"
+                                                />
+                                            </div>
                                         </div>
-                                    </div>
+                                    )}
+                                    {user.hasPassword === false && (
+                                        <p className="text-xs text-blue-300 bg-blue-500/10 border border-blue-500/20 rounded-xl p-3">
+                                            You signed in with Google. You can set an optional password below if you also want to sign in with email and password.
+                                        </p>
+                                    )}
 
                                     <div className="space-y-2">
                                         <label className="text-sm font-medium text-slate-300">New Password</label>
@@ -339,18 +415,18 @@ export default function ProfilePage() {
                     </div>
                 </div>
                 
-                {/* AdSense Optimization: High-Value Content Section */}
-                <div className="mt-16 bg-slate-900/40 border border-slate-800 rounded-3xl p-8 mb-8">
-                    <h3 className="text-xl font-bold text-white mb-4">Your Digital Travel Vault</h3>
-                    <div className="space-y-4 text-slate-400 text-sm leading-relaxed">
-                        <p>
-                            Welcome to your personalized dashboard at Weekend Travellers. Designing an itinerary with artificial intelligence is only the first step in modern micro-vacation planning. By maintaining an active profile—your personal &ldquo;Digital Travel Vault&rdquo;—you grant our core logic engine the ability to learn and adapt to your unique preferences. Whether you consistently request mid-tier boutique hotels in pedestrian-friendly districts or favor early-morning historical tours over late-night dining, your connected profile ensures every subsequent query gets faster, more accurate, and highly personalized.
-                        </p>
-                        <p>
-                            <strong>Data Sovereignty & Privacy First</strong><br/>
-                            We strictly adhere to a privacy-first architecture. In an era where online activity is intensely commoditized, Weekend Travellers treats your personal queries and historical itineraries with absolute confidentiality. The settings managed here—ranging from your encrypted authentication tokens to your baseline travel preferences—are never syndicated to third-party data brokers. By keeping your information siloed and secured, we ensure that your upcoming weekend plans remain entirely yours. Adjust your profile settings gracefully above to dictate exactly how the AI interacts with your future getaways.
+                <div className="mt-8 bg-slate-900/40 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 className="text-base font-bold text-white">Account &amp; Saved Itineraries</h3>
+                        <p className="text-slate-400 text-xs mt-1">
+                            View your saved weekend itineraries on <Link href="/trips" className="text-blue-400 hover:underline">My Trips</Link>, or review how we handle account data in our <Link href="/privacy" className="text-blue-400 hover:underline">Privacy Policy</Link>.
                         </p>
                     </div>
+                    <Link href="/trips" className="shrink-0">
+                        <Button variant="outline" size="sm" className="border-slate-700 text-slate-200 hover:bg-slate-800 rounded-xl">
+                            Go to My Trips
+                        </Button>
+                    </Link>
                 </div>
 
             </main>

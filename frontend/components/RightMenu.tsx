@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, MessageSquare, Map, Compass, Sparkles, LogIn, UserPlus, LogOut, BookOpen } from 'lucide-react';
+import { Menu, X, MessageSquare, Map, Compass, Sparkles, LogIn, UserPlus, LogOut, BookOpen, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -201,6 +201,15 @@ export default function RightMenu() {
 
                                     {user && (
                                         <div className="mt-4 pt-4 border-t border-slate-800/50 space-y-2 md:hidden">
+                                            <Link
+                                                href="/profile"
+                                                className="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800/50 hover:text-white transition-all duration-300 group"
+                                            >
+                                                <div className="p-2 rounded-lg bg-slate-800/50 text-slate-400 group-hover:text-blue-400 group-hover:bg-blue-500/10 transition-colors">
+                                                    <User className="w-5 h-5" />
+                                                </div>
+                                                <span className="font-medium text-lg tracking-wide">My Profile</span>
+                                            </Link>
                                             <button
                                                 onClick={handleLogout}
                                                 className="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-red-400/80 hover:bg-red-500/10 hover:text-red-400 transition-all duration-300 group"

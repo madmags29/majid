@@ -10,6 +10,7 @@ import { useGoogleLogin } from '@react-oauth/google';
 
 import { GOOGLE_CLIENT_ID } from '@/lib/config';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import { toast } from 'sonner';
 
 interface AuthModalProps {
     isOpen: boolean;
@@ -29,7 +30,6 @@ function AuthModalContent({ isOpen, onClose, initialMode = 'login' }: AuthModalP
         onSuccess: async (tokenResponse) => {
             setIsLoading(true);
             try {
-                const { API_URL } = await import('@/lib/config');
                 const res = await fetch(`/api/auth/google`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -40,24 +40,25 @@ function AuthModalContent({ isOpen, onClose, initialMode = 'login' }: AuthModalP
                 });
 
                 const data = await res.json();
-                if (!res.ok) throw new Error(data.message);
+                if (!res.ok) throw new Error(data.message || 'Google Sign-In failed');
 
                 localStorage.setItem('token', data.token);
                 localStorage.setItem('user', JSON.stringify(data.user));
 
-                // Dispatch event for header update
                 window.dispatchEvent(new Event('storage'));
+                toast.success(`Signed in as ${data.user?.name || data.user?.email || 'Google user'}`);
                 onClose();
 
             } catch (error) {
                 console.error('Google Auth Failed:', error);
-                alert('Google Sign-In failed. Please try again.');
+                toast.error((error as Error).message || 'Google Sign-In failed. Please try again.');
             } finally {
                 setIsLoading(false);
             }
         },
-        onError: () => {
-            console.error('Google Login Failed');
+        onError: (err) => {
+            console.error('Google Login Failed:', err);
+            toast.error('Google Sign-In was cancelled or blocked. Please allow popups or sign in with email.');
             setIsLoading(false);
         }
     });
@@ -73,42 +74,6 @@ function AuthModalContent({ isOpen, onClose, initialMode = 'login' }: AuthModalP
     const handleSocialLogin = async (provider: string) => {
         if (provider === 'Google') {
             login();
-            return;
-        }
-
-        setIsLoading(true);
-        try {
-            // Simulating a provider response (e.g. from Google SDK)
-            const mockProfile = {
-                email: `user_${Date.now()}@example.com`,
-                name: `Test User (${provider})`,
-                provider: provider.toUpperCase(),
-                providerId: `mock_${provider}_${Date.now()}`,
-                picture: `https://api.dicebear.com/7.x/avataaars/svg?seed=${Date.now()}`
-            };
-
-            const { API_URL } = await import('@/lib/config');
-            const res = await fetch(`/api/auth/social-login`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(mockProfile)
-            });
-
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.message);
-
-            localStorage.setItem('token', data.token);
-            localStorage.setItem('user', JSON.stringify(data.user));
-
-            // Dispatch event for header update
-            window.dispatchEvent(new Event('storage'));
-            onClose();
-
-        } catch (error) {
-            console.error('Social Login Failed:', error);
-            // Optionally show error toast
-        } finally {
-            setIsLoading(false);
         }
     };
 
@@ -117,8 +82,6 @@ function AuthModalContent({ isOpen, onClose, initialMode = 'login' }: AuthModalP
         setIsLoading(true);
 
         try {
-            const { API_URL } = await import('@/lib/config');
-
             if (mode === 'forgot-password') {
                 const res = await fetch(`/api/auth/forgot-password`, {
                     method: 'POST',
@@ -129,8 +92,8 @@ function AuthModalContent({ isOpen, onClose, initialMode = 'login' }: AuthModalP
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.message);
 
-                alert('If an account exists, a password reset link has been sent to your email.');
-                setMode('login'); // Return to login
+                toast.success('If an account exists, a password reset link has been sent to your email.');
+                setMode('login');
                 return;
             }
 
@@ -148,17 +111,16 @@ function AuthModalContent({ isOpen, onClose, initialMode = 'login' }: AuthModalP
             const data = await res.json();
             if (!res.ok) throw new Error(data.message);
 
-            console.log('Auth Success:', data);
             localStorage.setItem('token', data.token);
             localStorage.setItem('user', JSON.stringify(data.user));
 
-            // Dispatch event for header update or reload
             window.dispatchEvent(new Event('storage'));
+            toast.success(mode === 'login' ? 'Signed in successfully!' : 'Account created!');
             onClose();
 
         } catch (error) {
             console.error('Auth Error:', error);
-            alert((error as Error).message); // Simple alert for now
+            toast.error((error as Error).message || 'Authentication failed.');
         } finally {
             setIsLoading(false);
         }
@@ -218,11 +180,13 @@ function AuthModalContent({ isOpen, onClose, initialMode = 'login' }: AuthModalP
                                 {/* Social Buttons */}
                                 <div className="flex flex-col gap-3 mb-6">
                                     <button
+                                        type="button"
+                                        disabled={isLoading}
                                         onClick={() => handleSocialLogin('Google')}
-                                        className="flex items-center justify-center gap-3 w-full bg-white text-slate-900 hover:bg-slate-100 font-medium py-2.5 px-4 rounded-xl transition-all active:scale-[0.98]"
+                                        className="flex items-center justify-center gap-3 w-full bg-white text-slate-900 hover:bg-slate-100 disabled:opacity-60 font-medium py-2.5 px-4 rounded-xl transition-all active:scale-[0.98]"
                                     >
                                         <IconWrapper path={siGoogle.path} />
-                                        Continue with Google
+                                        Continue with Google (Gmail)
                                     </button>
 
 

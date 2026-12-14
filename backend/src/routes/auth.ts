@@ -359,9 +359,12 @@ router.post('/reset-password', async (req, res) => {
 // GET CURRENT USER (ME)
 router.get('/me', authenticateToken, async (req: any, res: any) => {
     try {
-        const user = await User.findById(req.user.id).select('-password');
+        const user = await User.findById(req.user.id);
         if (!user) return res.status(404).json({ message: 'User not found' });
-        res.json(user);
+        const userObj = user.toObject();
+        const hasPassword = Boolean(userObj.password);
+        delete userObj.password;
+        res.json({ ...userObj, hasPassword });
     } catch (error) {
         console.error('Get Me Error:', error);
         res.status(500).json({ message: 'Server error' });
@@ -376,8 +379,8 @@ router.put('/profile', authenticateToken, async (req: any, res: any) => {
 
         if (!user) return res.status(404).json({ message: 'User not found' });
 
-        if (name) user.name = name;
-        if (picture) user.picture = picture;
+        if (typeof name === 'string' && name.trim()) user.name = name.trim();
+        if (typeof picture === 'string') user.picture = picture.trim();
 
         await user.save();
 
