@@ -534,7 +534,7 @@ class _TripPlannerScreenState extends ConsumerState<TripPlannerScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Closest getaways ranked by real-time travel distance from $_origin',
+                  'Closest getaways ranked by estimated distance from $_origin',
                   style: TextStyle(
                     fontSize: 12,
                     color: isDark ? AppColors.textMutedDark : AppColors.textSecondaryLight,

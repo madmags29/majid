@@ -27,11 +27,11 @@ class FaqData {
       items: [
         FaqItem(
           question: 'What is weekendtravellers.com and how does it help me?',
-          answer: 'Weekendtravellers.com is an advanced AI-powered travel assistant meticulously designed for planning high-impact 2 to 4-day getaways. We solve the problem of "planning fatigue" by analyzing thousands of data points—from transit logistics to local weather—to give you a cohesive, expert-level itinerary in seconds. Our goal is to make every weekend feel like a luxury vacation.',
+          answer: 'Weekend Travellers is a weekend travel publication and AI-assisted trip planner designed for 2-to-4 day getaways. It brings together curated destination guides, weather forecasts, and itinerary drafting so you can plan a short trip in minutes.',
         ),
         FaqItem(
-          question: 'How does the smart AI trip planner work for 2026?',
-          answer: 'Our engine utilizes Large Language Models (LLMs) combined with real-time travel parameters. When you enter a destination, the AI cross-references current travel trends, popular hotspots, and hidden local secrets to create a balanced plan. It considers "vibe" matches, geographical proximity of activities, and optimal meal timings to ensure a stress-free experience.',
+          question: 'How does the AI-assisted trip planner work?',
+          answer: 'When you enter a destination, starting city, or travel style, our planner combines curated destination data with large language model (LLM) structuring and Open-Meteo weather forecasts to draft a day-by-day itinerary. Suggested timings, routes, and costs are planning estimates—always verify live fares and opening hours before booking.',
         ),
       ],
     ),
@@ -49,7 +49,7 @@ class FaqData {
         ),
         FaqItem(
           question: 'How do I book the suggested hotels or activities?',
-          answer: 'We connect directly to trusted partners like Agoda and Hotellook. Every hotel suggestion comes with real-time pricing and availability. We don\'t charge any extra fees, ensuring you always get the best market rates.',
+          answer: 'Where hotel links are shown, they connect to third-party booking partners such as Agoda or Hotellook so you can check current pricing and availability directly on their platform. Weekend Travellers does not process payments or manage reservations.',
         ),
       ],
     ),
@@ -80,8 +80,8 @@ class FaqData {
           answer: 'Yes, the core planning engine, AI chat customization, and itinerary saving features are completely free for our users. We strive to provide the best travel planning experience without any paywalls or hidden subscriptions for the basic traveler.',
         ),
         FaqItem(
-          question: 'Do you offer premium or group planning?',
-          answer: 'Currently, our standard service is robust enough for all types of weekend travel. We are exploring advanced group-syncing features for late 2026, which will allow multiple users to edit a single plan in real-time.',
+          question: 'Do you offer group planning?',
+          answer: 'You can share any itinerary with travel companions so everyone can review the day-by-day plan. Multi-user collaborative editing is not currently offered.',
         ),
       ],
     ),

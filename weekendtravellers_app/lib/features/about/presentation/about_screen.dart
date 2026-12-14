@@ -65,7 +65,7 @@ class AboutScreen extends StatelessWidget {
             // The Problem We Solve
             _buildSectionCard(
               title: 'The Problem We Solve',
-              content: 'Planning a 2-week vacation is exciting, but planning a 2-day weekend getaway often feels like more work than it\'s worth. Between finding the right destination, coordinating travel timings, and vetting restaurant reviews, hours are wasted on research.\n\nIn 2024, a group of dedicated travelers and data scientists asked: "What if you could plan a perfect weekend in under 60 seconds?" That question led to the birth of Weekend Travellers.',
+              content: 'Planning a 2-week vacation is exciting, but planning a 2-day weekend getaway often feels like more work than it\'s worth. Between finding the right destination, checking travel timings, and estimating budgets, hours are wasted on research.\n\nIn 2024, founder Majid Khan started Weekend Travellers with a practical goal: helping busy travelers map out realistic 2-to-4 day weekend trips without juggling dozens of browser tabs.',
               isDark: isDark,
               borderColor: AppColors.primary,
             ),
@@ -99,8 +99,8 @@ class AboutScreen extends StatelessWidget {
 
             // E-E-A-T Section
             _buildSectionCard(
-              title: 'Why Trust Us? (E-E-A-T Methodology)',
-              content: 'In 2026, the internet is flooded with unverified travel lists and automated content. At Weekend Travellers, we strictly adhere to Google\'s E-E-A-T guidelines (Experience, Expertise, Authoritativeness, and Trustworthiness).\n\nWe don\'t just generate text; we curate verified, actionable experiences. Our AI engine is trained on thousands of hours of local travel journalism, user-verified reviews, and real-time transit data.',
+              title: 'How We Research & Review Guides',
+              content: 'Weekend Travellers combines curated destination reference data, Open-Meteo weather forecasts, and AI-assisted itinerary structuring.\n\nWe clearly separate reference facts from planning estimates—costs, hotel ranges, and travel times are indicative, and we encourage checking official tourism and rail portals before booking.',
               isDark: isDark,
               borderColor: AppColors.accent,
             ),
@@ -109,8 +109,8 @@ class AboutScreen extends StatelessWidget {
 
             // Data Sourcing & Editorial
             _buildSectionCard(
-              title: 'Algorithmic Transparency & Human Curation',
-              content: 'Our engine uses a proprietary "Weekend Viability" ranking score. It scores factors such as airport/highway proximity to downtown cores, density of top-rated local dining, and average transit time versus exploration time.\n\nWhile AI provides the data backbone, our destination editors regularly audit itineraries to ensure recommendations are authentic, safe, and culturally respectful.',
+              title: 'Editorial Transparency & AI Usage',
+              content: 'Our destination guides focus on 2-to-4 day weekend feasibility—highlighting seasonal fit, road/rail/air access, local food, and family/couple/solo suitability.\n\nAI tools assist with itinerary drafting, while curated guides are reviewed for geographical accuracy and realistic pacing.',
               isDark: isDark,
               borderColor: const Color(0xFF2DD4BF),
             ),
