@@ -5,11 +5,10 @@ import { createPortal } from 'react-dom';
 import { X, Mail, Lock, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { siGoogle } from 'simple-icons/icons';
 import { useGoogleLogin } from '@react-oauth/google';
 
 import { GOOGLE_CLIENT_ID } from '@/lib/config';
-import { GoogleOAuthProvider } from '@react-oauth/google';
+import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { toast } from 'sonner';
 
 interface AuthModalProps {
@@ -24,6 +23,32 @@ function AuthModalContent({ isOpen, onClose, initialMode = 'login' }: AuthModalP
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+
+    const handleGoogleCredential = async (credential: string) => {
+        setIsLoading(true);
+        try {
+            const res = await fetch(`/api/auth/google`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ credential })
+            });
+
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'Google Sign-In failed');
+
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+
+            window.dispatchEvent(new Event('storage'));
+            toast.success(`Signed in as ${data.user?.name || data.user?.email || 'Google user'}`);
+            onClose();
+        } catch (error) {
+            console.error('Google Credential Auth Failed:', error);
+            toast.error((error as Error).message || 'Google Sign-In failed. Please try again.');
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
     const login = useGoogleLogin({
         flow: 'auth-code',
@@ -70,12 +95,6 @@ function AuthModalContent({ isOpen, onClose, initialMode = 'login' }: AuthModalP
     }, []);
 
     if (!mounted || !isOpen) return null;
-
-    const handleSocialLogin = async (provider: string) => {
-        if (provider === 'Google') {
-            login();
-        }
-    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -128,18 +147,6 @@ function AuthModalContent({ isOpen, onClose, initialMode = 'login' }: AuthModalP
 
 
 
-    // Simple Icons path data wrapper for SVG component
-    const IconWrapper = ({ path, className }: { path: string, className?: string }) => (
-        <svg
-            role="img"
-            viewBox="0 0 24 24"
-            className={cn("w-5 h-5 fill-current", className)}
-            xmlns="http://www.w3.org/2000/svg"
-        >
-            <path d={path} />
-        </svg>
-    );
-
     return createPortal(
         <div className="fixed inset-0 z-[99999999] overflow-y-auto overflow-x-hidden">
             {/* Backdrop */}
@@ -178,18 +185,27 @@ function AuthModalContent({ isOpen, onClose, initialMode = 'login' }: AuthModalP
                         {mode !== 'forgot-password' && (
                             <>
                                 {/* Social Buttons */}
-                                <div className="flex flex-col gap-3 mb-6">
-                                    <button
-                                        type="button"
-                                        disabled={isLoading}
-                                        onClick={() => handleSocialLogin('Google')}
-                                        className="flex items-center justify-center gap-3 w-full bg-white text-slate-900 hover:bg-slate-100 disabled:opacity-60 font-medium py-2.5 px-4 rounded-xl transition-all active:scale-[0.98]"
-                                    >
-                                        <IconWrapper path={siGoogle.path} />
-                                        Continue with Google (Gmail)
-                                    </button>
-
-
+                                <div className="flex flex-col gap-3 mb-6 items-center">
+                                    <div className="w-full flex justify-center">
+                                        <GoogleLogin
+                                            onSuccess={(credentialResponse) => {
+                                                if (credentialResponse.credential) {
+                                                    handleGoogleCredential(credentialResponse.credential);
+                                                } else {
+                                                    login();
+                                                }
+                                            }}
+                                            onError={() => {
+                                                toast.error('Google Sign-In failed. Trying popup fallback...');
+                                                login();
+                                            }}
+                                            theme="filled_black"
+                                            size="large"
+                                            shape="pill"
+                                            text="continue_with"
+                                            width="360"
+                                        />
+                                    </div>
                                 </div>
 
                                 {/* Divider */}

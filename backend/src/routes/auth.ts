@@ -195,22 +195,29 @@ router.get('/google/callback', async (req, res) => {
 
 router.post('/google', async (req, res) => {
     try {
-        const { code } = req.body;
+        const { code, credential, idToken: bodyIdToken, redirect_uri } = req.body;
+        let idToken = credential || bodyIdToken;
 
-        if (!code) {
-            return res.status(400).json({ message: 'Code is required' });
+        if (!idToken && !code) {
+            return res.status(400).json({ message: 'Google credential or code is required' });
         }
 
-        // Exchange code for tokens
-        const { tokens } = await client.getToken({
-            code,
-            redirect_uri: req.body.redirect_uri || process.env.GOOGLE_REDIRECT_URI || 'postmessage'
-        });
+        if (!idToken && code) {
+            const { tokens } = await client.getToken({
+                code,
+                redirect_uri: redirect_uri || process.env.GOOGLE_REDIRECT_URI || 'postmessage'
+            });
+            idToken = tokens.id_token;
+        }
+
+        if (!idToken) {
+            return res.status(401).json({ message: 'Google ID token missing' });
+        }
 
         // Verify the ID token
         const ticket = await client.verifyIdToken({
-            idToken: tokens.id_token!,
-            audience: process.env.GOOGLE_CLIENT_ID
+            idToken,
+            audience: process.env.GOOGLE_CLIENT_ID || '419653061982-jobcsgpdmenhfhp4rr0jekf65oc3nr4l.apps.googleusercontent.com'
         });
 
         const payload = ticket.getPayload();
@@ -262,9 +269,10 @@ router.post('/google', async (req, res) => {
             }
         });
 
-    } catch (error) {
-        console.error('Google Login Error:', error);
-        res.status(500).json({ message: 'Server error' });
+    } catch (error: any) {
+        console.error('Google Login Error:', error?.response?.data || error?.message || error);
+        const detail = error?.response?.data?.error_description || error?.message || 'Google authentication failed';
+        res.status(401).json({ message: detail });
     }
 });
 
