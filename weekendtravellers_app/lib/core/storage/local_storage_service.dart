@@ -151,4 +151,47 @@ class LocalStorageService {
   Future<void> setThemeMode(String mode) async {
     await _prefs.setString(AppConstants.keyThemeMode, mode);
   }
+
+  // Travel Preferences
+  Map<String, dynamic> getTravelPreferences() {
+    final raw = _prefs.getString('wt_travel_preferences');
+    if (raw != null) {
+      try {
+        return jsonDecode(raw) as Map<String, dynamic>;
+      } catch (_) {}
+    }
+    return {
+      'budgetStyle': 'Balanced',
+      'transportMode': 'Road / Car',
+      'themes': ['Mountains', 'Nature'],
+    };
+  }
+
+  Future<void> setTravelPreferences(Map<String, dynamic> prefs) async {
+    await _prefs.setString('wt_travel_preferences', jsonEncode(prefs));
+  }
+
+  // Notification Settings
+  Map<String, bool> getNotificationSettings() {
+    final raw = _prefs.getString('wt_notification_settings');
+    if (raw != null) {
+      try {
+        final decoded = jsonDecode(raw) as Map<String, dynamic>;
+        return {
+          'weekendReminders': decoded['weekendReminders'] as bool? ?? true,
+          'weatherAlerts': decoded['weatherAlerts'] as bool? ?? true,
+          'holidayIdeas': decoded['holidayIdeas'] as bool? ?? false,
+        };
+      } catch (_) {}
+    }
+    return {
+      'weekendReminders': true,
+      'weatherAlerts': true,
+      'holidayIdeas': false,
+    };
+  }
+
+  Future<void> setNotificationSettings(Map<String, bool> settings) async {
+    await _prefs.setString('wt_notification_settings', jsonEncode(settings));
+  }
 }

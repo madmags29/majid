@@ -1,18 +1,310 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/widgets/wt_location_picker_sheet.dart';
 
-/// Minimal Premium Profile Screen with Travel Personality & Settings
-class ProfileScreen extends ConsumerWidget {
+/// Minimal Premium Profile Screen with Travel Personality, Preferences, Legal & Logout
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  late String _budgetStyle;
+  late String _transportMode;
+  late List<String> _themes;
+  late Map<String, bool> _notifications;
+
+  @override
+  void initState() {
+    super.initState();
+    final storage = ref.read(localStorageProvider);
+    final prefs = storage.getTravelPreferences();
+    _budgetStyle = (prefs['budgetStyle'] as String?) ?? 'Balanced';
+    _transportMode = (prefs['transportMode'] as String?) ?? 'Road / Car';
+    _themes = List<String>.from((prefs['themes'] as List?) ?? ['Mountains', 'Nature']);
+    _notifications = storage.getNotificationSettings();
+  }
+
+  Future<void> _openTravelPreferencesSheet(BuildContext context) async {
+    String selectedBudget = _budgetStyle;
+    String selectedTransport = _transportMode;
+    final selectedThemes = Set<String>.from(_themes);
+    const availableThemes = ['Mountains', 'Beaches', 'Heritage', 'Food', 'Adventure', 'Nature'];
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                20,
+                20,
+                MediaQuery.of(ctx).viewInsets.bottom + 24,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Travel Preferences',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text('Budget Style', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: ['Budget', 'Balanced', 'Luxury'].map((b) {
+                      return ChoiceChip(
+                        label: Text(b),
+                        selected: selectedBudget == b,
+                        onSelected: (_) => setSheetState(() => selectedBudget = b),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text('Preferred Transport', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: ['Road / Car', 'Train', 'Flight'].map((t) {
+                      return ChoiceChip(
+                        label: Text(t),
+                        selected: selectedTransport == t,
+                        onSelected: (_) => setSheetState(() => selectedTransport = t),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text('Favourite Themes', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: availableThemes.map((theme) {
+                      final active = selectedThemes.contains(theme);
+                      return FilterChip(
+                        label: Text(theme),
+                        selected: active,
+                        onSelected: (val) {
+                          setSheetState(() {
+                            if (val) {
+                              selectedThemes.add(theme);
+                            } else {
+                              selectedThemes.remove(theme);
+                            }
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        final storage = ref.read(localStorageProvider);
+                        final updated = {
+                          'budgetStyle': selectedBudget,
+                          'transportMode': selectedTransport,
+                          'themes': selectedThemes.isEmpty ? ['Nature'] : selectedThemes.toList(),
+                        };
+                        await storage.setTravelPreferences(updated);
+                        if (mounted) {
+                          setState(() {
+                            _budgetStyle = selectedBudget;
+                            _transportMode = selectedTransport;
+                            _themes = List<String>.from(updated['themes'] as List);
+                          });
+                        }
+                        if (ctx.mounted) Navigator.pop(ctx);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Travel preferences saved')),
+                          );
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                      child: const Text('Save Preferences', style: TextStyle(fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _openNotificationsSheet(BuildContext context) async {
+    final temp = Map<String, bool>.from(_notifications);
+
+    await showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Trip Notifications & Alerts',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 8),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Weekend Getaway Reminders', style: TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: const Text('Thursday reminders for saved trips'),
+                    value: temp['weekendReminders'] ?? true,
+                    activeColor: AppColors.primary,
+                    onChanged: (v) => setSheetState(() => temp['weekendReminders'] = v),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Destination Weather Alerts', style: TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: const Text('Rain or temperature alerts for your saved spots'),
+                    value: temp['weatherAlerts'] ?? true,
+                    activeColor: AppColors.primary,
+                    onChanged: (v) => setSheetState(() => temp['weatherAlerts'] = v),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Long-Weekend Holiday Ideas', style: TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: const Text('Curated 3-to-4 day route suggestions'),
+                    value: temp['holidayIdeas'] ?? false,
+                    activeColor: AppColors.primary,
+                    onChanged: (v) => setSheetState(() => temp['holidayIdeas'] = v),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        final storage = ref.read(localStorageProvider);
+                        await storage.setNotificationSettings(temp);
+                        if (mounted) {
+                          setState(() => _notifications = temp);
+                        }
+                        if (ctx.mounted) Navigator.pop(ctx);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Notification preferences updated')),
+                          );
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                      child: const Text('Save Alert Settings', style: TextStyle(fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _openPrivacyPolicy(BuildContext context) async {
+    final uri = Uri.parse('https://weekendtravellers.com/privacy');
+    try {
+      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Visit https://weekendtravellers.com/privacy')),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Visit https://weekendtravellers.com/privacy')),
+        );
+      }
+    }
+  }
+
+  Future<void> _handleLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Log Out'),
+        content: const Text('Are you sure you want to log out of your Weekend Travellers session?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Log Out'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    final storage = ref.read(localStorageProvider);
+    await storage.setUserToken(null);
+    await storage.setUserData(null);
+    await storage.setGuest(true);
+
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.of(this.context).showSnackBar(
+      const SnackBar(content: Text('Logged out successfully')),
+    );
+    this.context.go('/onboarding');
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final locationState = ref.watch(userLocationProvider);
+    final storage = ref.watch(localStorageProvider);
+    final userData = storage.getUserData();
+    final isGuest = storage.isGuest();
+    final displayName = (userData?['name'] as String?)?.trim().isNotEmpty == true
+        ? userData!['name'] as String
+        : (isGuest ? 'Weekend Explorer' : 'Traveler');
+    final displayEmail = userData?['email'] as String?;
+
+    final savedTripsCount = storage.getSavedTrips().length;
+    final savedDestCount = storage.getSavedDestinationIds().length;
+    final recentCount = storage.getRecentSearches().length;
+    final enabledAlertsCount = _notifications.values.where((v) => v).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -56,14 +348,24 @@ class ProfileScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Majid',
+                              displayName,
                               style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.w800,
                                 color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
                               ),
                             ),
-                            const SizedBox(height: 2),
+                            if (displayEmail != null && displayEmail.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                displayEmail,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: isDark ? AppColors.textMutedDark : AppColors.textSecondaryLight,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 4),
                             InkWell(
                               onTap: () => WTLocationPickerSheet.show(context),
                               child: Row(
@@ -79,6 +381,7 @@ class ProfileScreen extends ConsumerWidget {
                                       color: AppColors.accent,
                                     ),
                                   ),
+                                  const SizedBox(width: 4),
                                   const Icon(Icons.edit_outlined, size: 12, color: AppColors.accent),
                                 ],
                               ),
@@ -115,7 +418,7 @@ class ProfileScreen extends ConsumerWidget {
                                 ),
                               ),
                               Text(
-                                'You love short scenic road trips, serene nature and hidden gems.',
+                                '$_budgetStyle budget • $_transportMode • ${_themes.join(', ')}',
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: isDark ? AppColors.textMutedDark : AppColors.textSecondaryLight,
@@ -133,11 +436,11 @@ class ProfileScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _buildStatColumn('12', 'Trips Planned', isDark),
+                      _buildStatColumn('$savedTripsCount', 'Saved Trips', isDark),
                       Container(width: 1, height: 28, color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
-                      _buildStatColumn('28', 'Saved Spots', isDark),
+                      _buildStatColumn('$savedDestCount', 'Saved Spots', isDark),
                       Container(width: 1, height: 28, color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
-                      _buildStatColumn('6', 'Cities Visited', isDark),
+                      _buildStatColumn('$recentCount', 'Recent Searches', isDark),
                     ],
                   ),
                 ],
@@ -153,15 +456,15 @@ class ProfileScreen extends ConsumerWidget {
                 _buildListTile(
                   icon: Icons.tune_rounded,
                   title: 'Travel Preferences',
-                  subtitle: 'Budget style, favourite themes, transport',
-                  onTap: () {},
+                  subtitle: '$_budgetStyle • $_transportMode • ${_themes.join(', ')}',
+                  onTap: () => _openTravelPreferencesSheet(context),
                   isDark: isDark,
                 ),
                 _buildListTile(
                   icon: Icons.notifications_none_rounded,
                   title: 'Trip Notifications & Alerts',
-                  subtitle: 'Weekend reminders, weather alerts',
-                  onTap: () {},
+                  subtitle: '$enabledAlertsCount of 3 alerts active',
+                  onTap: () => _openNotificationsSheet(context),
                   isDark: isDark,
                 ),
                 ListTile(
@@ -196,23 +499,48 @@ class ProfileScreen extends ConsumerWidget {
                 _buildListTile(
                   icon: Icons.help_outline_rounded,
                   title: 'Help & FAQ',
-                  onTap: () {},
+                  onTap: () => context.push('/faq'),
                   isDark: isDark,
                 ),
                 _buildListTile(
                   icon: Icons.shield_outlined,
                   title: 'Privacy Policy',
-                  onTap: () {},
+                  onTap: () => _openPrivacyPolicy(context),
                   isDark: isDark,
                 ),
                 _buildListTile(
                   icon: Icons.info_outline_rounded,
                   title: 'About WeekendTravellers',
                   subtitle: 'Version 1.0.0 (Production)',
-                  onTap: () {},
+                  onTap: () => context.push('/about'),
                   isDark: isDark,
                 ),
               ],
+            ),
+            const SizedBox(height: 24),
+
+            // Logout Button
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _handleLogout(context),
+                icon: const Icon(Icons.logout_rounded, color: Colors.redAccent),
+                label: const Text(
+                  'Log Out',
+                  style: TextStyle(
+                    color: Colors.redAccent,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  side: const BorderSide(color: Colors.redAccent),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.radiusLarge),
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: 32),
           ],
@@ -259,14 +587,14 @@ class ProfileScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
             child: Text(
-              title,
+              title.toUpperCase(),
               style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.8,
                 color: isDark ? AppColors.textMutedDark : AppColors.textSecondaryLight,
-                letterSpacing: 0.5,
               ),
             ),
           ),
@@ -284,7 +612,7 @@ class ProfileScreen extends ConsumerWidget {
     required bool isDark,
   }) {
     return ListTile(
-      leading: Icon(icon, color: AppColors.primary, size: 22),
+      leading: Icon(icon, color: AppColors.primary),
       title: Text(
         title,
         style: TextStyle(
@@ -302,7 +630,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
             )
           : null,
-      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Colors.grey),
+      trailing: const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
       onTap: onTap,
     );
   }
