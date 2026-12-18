@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/widgets/wt_location_picker_sheet.dart';
@@ -742,9 +743,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   isDark: isDark,
                 ),
                 _buildListTile(
+                  icon: Icons.star_rate_rounded,
+                  title: 'Rate on Play Store',
+                  subtitle: 'Enjoying WeekendTravellers? Leave a review',
+                  onTap: () async {
+                    final uri = Uri.parse(AppConstants.playStoreUrl);
+                    try {
+                      await launchUrl(uri, mode: LaunchMode.externalApplication);
+                    } catch (_) {}
+                  },
+                  isDark: isDark,
+                ),
+                _buildListTile(
                   icon: Icons.info_outline_rounded,
                   title: 'About WeekendTravellers',
-                  subtitle: 'Version 1.0.0 (Production)',
+                  subtitle: 'Version ${AppConstants.appVersion}',
                   onTap: () => context.push('/about'),
                   isDark: isDark,
                 ),

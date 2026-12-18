@@ -133,7 +133,7 @@ class DestinationDetailScreen extends ConsumerWidget {
                       icon: const Icon(Icons.share_rounded, color: Colors.white, size: 18),
                       onPressed: () {
                         Share.share(
-                          'Discover ${dest.name} this weekend with WeekendTravellers! https://weekendtravellers.com/weekend-trips/${dest.slug}',
+                          'Discover ${dest.name} this weekend with WeekendTravellers! https://weekendtravellers.com/explore/${dest.slug}',
                         );
                       },
                     ),

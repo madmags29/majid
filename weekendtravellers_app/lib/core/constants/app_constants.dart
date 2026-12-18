@@ -3,6 +3,8 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'WeekendTravellers';
+  static const String appVersion = '1.0.3';
+  static const String playStoreUrl = 'https://play.google.com/store/apps/details?id=com.weekendtravellers';
   static const String appTagline = 'Your perfect weekend, planned by AI.';
   static const String appDescription = 'Discover amazing places near you and instantly create a personalized 2–3 day weekend trip.';
   static const String websiteUrl = 'https://weekendtravellers.com';

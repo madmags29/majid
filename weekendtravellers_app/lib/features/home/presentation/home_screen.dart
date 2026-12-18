@@ -1,6 +1,8 @@
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
@@ -47,6 +49,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final locationState = ref.watch(userLocationProvider);
     final savedIds = ref.watch(savedDestinationsProvider);
     final upcomingLongWeekend = DateFormatter.getUpcomingLongWeekend();
+    final userData = ref.watch(localStorageProvider).getUserData();
+    final rawName = (userData?['name'] as String?)?.trim() ?? '';
+    final firstName = rawName.isNotEmpty ? rawName.split(' ').first : 'Explorer';
 
     // Filter destinations for active chip, sorted by proximity to user location
     final destinations = CuratedDestinationsData.filterBy(
@@ -78,7 +83,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
             title: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
                   child: Column(
@@ -86,72 +90,89 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '${_getGreeting()}, Majid',
+                        '${_getGreeting()}, $firstName',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: isDark ? AppColors.textMutedDark : AppColors.textSecondaryLight,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      // Tappable Origin City Badge
-                      InkWell(
-                        onTap: () => WTLocationPickerSheet.show(context),
-                        borderRadius: BorderRadius.circular(12),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (locationState.isGpsLoading)
-                                const SizedBox(
-                                  width: 14,
-                                  height: 14,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: AppColors.accent,
-                                  ),
-                                )
-                              else
-                                const Icon(
-                                  Icons.location_on_rounded,
-                                  size: 15,
-                                  color: AppColors.accent,
-                                ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  locationState.city,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w800,
-                                    color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 2),
-                              Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                size: 16,
-                                color: isDark ? AppColors.textMutedDark : AppColors.textSecondaryLight,
-                              ),
-                            ],
-                          ),
+                      Text(
+                        AppConstants.appName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
                         ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 8),
+                // Right-aligned Origin City Picker Pill
+                InkWell(
+                  onTap: () => WTLocationPickerSheet.show(context),
+                  borderRadius: BorderRadius.circular(18),
+                  child: Container(
+                    constraints: const BoxConstraints(maxWidth: 145),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (locationState.isGpsLoading)
+                          const SizedBox(
+                            width: 13,
+                            height: 13,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.accent,
+                            ),
+                          )
+                        else
+                          const Icon(
+                            Icons.location_on_rounded,
+                            size: 14,
+                            color: AppColors.accent,
+                          ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            locationState.city,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 15,
+                          color: isDark ? AppColors.textMutedDark : AppColors.textSecondaryLight,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 // AI Travel Assistant Quick Action
                 IconButton(
                   onPressed: () => context.push('/search'),
                   icon: Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
                       color: AppColors.primaryContainer.withOpacity(0.6),
                       shape: BoxShape.circle,
@@ -159,7 +180,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     child: const Icon(
                       Icons.auto_awesome_rounded,
                       color: AppColors.primary,
-                      size: 20,
+                      size: 18,
                     ),
                   ),
                   tooltip: 'Search with AI Assistant',
@@ -658,15 +679,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       Navigator.pop(context);
                       context.push('/faq');
                     }),
-                    _buildDrawerTile(context, Icons.info_outline_rounded, 'About Us & E-E-A-T', () {
+                    _buildDrawerTile(context, Icons.info_outline_rounded, 'About Us & Editorial Policy', () {
                       Navigator.pop(context);
                       context.push('/about');
+                    }),
+                    _buildDrawerTile(context, Icons.star_rate_rounded, 'Rate on Play Store', () async {
+                      Navigator.pop(context);
+                      try {
+                        await FirebaseAnalytics.instance.logEvent(name: 'rate_app_click');
+                      } catch (_) {}
+                      final uri = Uri.parse(AppConstants.playStoreUrl);
+                      try {
+                        await launchUrl(uri, mode: LaunchMode.externalApplication);
+                      } catch (_) {}
                     }),
                     const Spacer(),
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(
-                        '© 2026 Weekend Travellers\nweekendtravellers.com',
+                        '${AppConstants.appName} • v${AppConstants.appVersion}\nweekendtravellers.com',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 11,

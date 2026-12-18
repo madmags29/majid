@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_constants.dart';
 
 /// About Us Screen matching weekendtravellers.com/about
 class AboutScreen extends StatelessWidget {
@@ -113,6 +114,18 @@ class AboutScreen extends StatelessWidget {
               content: 'Our destination guides focus on 2-to-4 day weekend feasibility—highlighting seasonal fit, road/rail/air access, local food, and family/couple/solo suitability.\n\nAI tools assist with itinerary drafting, while curated guides are reviewed for geographical accuracy and realistic pacing.',
               isDark: isDark,
               borderColor: const Color(0xFF2DD4BF),
+            ),
+
+            const SizedBox(height: 24),
+            Center(
+              child: Text(
+                '${AppConstants.appName} • Version ${AppConstants.appVersion}',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? Colors.white54 : Colors.black45,
+                ),
+              ),
             ),
           ],
         ),

@@ -30,6 +30,18 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Deep Links / App Indexing for AEO, SEO & GEO canonical URLs -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="weekendtravellers.com" android:pathPrefix="/explore" />
+                <data android:scheme="https" android:host="weekendtravellers.com" android:pathPrefix="/blog" />
+                <data android:scheme="https" android:host="weekendtravellers.com" android:pathPrefix="/trip" />
+                <data android:scheme="https" android:host="weekendtravellers.com" android:pathPrefix="/faq" />
+                <data android:scheme="https" android:host="weekendtravellers.com" android:pathPrefix="/about" />
+                <data android:scheme="https" android:host="weekendtravellers.com" android:pathPrefix="/chat" />
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
