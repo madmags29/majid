@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/config/remote_config_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/widgets/wt_button.dart';
@@ -118,6 +119,13 @@ class _TripPlannerScreenState extends ConsumerState<TripPlannerScreen> {
   }
 
   void _generateTrip() {
+    final aiEnabled = ref.read(remoteConfigProvider).isFeatureEnabled('aiItinerary');
+    if (!aiEnabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('AI trip planning is temporarily paused by administrator.')),
+      );
+      return;
+    }
     // Navigate to AI Generation progress screen with parameters
     final params = Uri(
       path: '/ai-generation',

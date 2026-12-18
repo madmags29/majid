@@ -129,6 +129,98 @@ export default function GlobalSettingsPage() {
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm"
                             />
                         </div>
+                        <div>
+                            <label className="block text-xs text-slate-500 mb-1">Default Origin City</label>
+                            <input
+                                type="text"
+                                value={settings.locationSettings?.defaultOriginCity || 'New Delhi'}
+                                onChange={(e) =>
+                                    setSettings({
+                                        ...settings,
+                                        locationSettings: {
+                                            ...(settings.locationSettings || {}),
+                                            defaultOriginCity: e.target.value,
+                                        },
+                                    })
+                                }
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs text-slate-500 mb-1">Default Trip Days</label>
+                            <input
+                                type="number"
+                                min={1}
+                                max={7}
+                                value={settings.defaultTravelSettings?.defaultDays ?? 3}
+                                onChange={(e) =>
+                                    setSettings({
+                                        ...settings,
+                                        defaultTravelSettings: {
+                                            ...(settings.defaultTravelSettings || {}),
+                                            defaultDays: Number(e.target.value),
+                                        },
+                                    })
+                                }
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs text-slate-500 mb-1">Default Budget Tier</label>
+                            <select
+                                value={settings.defaultTravelSettings?.defaultBudgetTier || 'mid'}
+                                onChange={(e) =>
+                                    setSettings({
+                                        ...settings,
+                                        defaultTravelSettings: {
+                                            ...(settings.defaultTravelSettings || {}),
+                                            defaultBudgetTier: e.target.value,
+                                        },
+                                    })
+                                }
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm"
+                            >
+                                <option value="budget">Budget</option>
+                                <option value="mid">Balanced / Mid-Range</option>
+                                <option value="luxury">Premium</option>
+                            </select>
+                        </div>
+                        <div className="flex items-center gap-6 pt-2">
+                            <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={settings.locationSettings?.autoDetectOrigin !== false}
+                                    onChange={(e) =>
+                                        setSettings({
+                                            ...settings,
+                                            locationSettings: {
+                                                ...(settings.locationSettings || {}),
+                                                autoDetectOrigin: e.target.checked,
+                                            },
+                                        })
+                                    }
+                                    className="w-4 h-4 accent-indigo-600"
+                                />
+                                Auto-detect Origin City
+                            </label>
+                            <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={settings.notificationPreferences?.allowMarketing !== false}
+                                    onChange={(e) =>
+                                        setSettings({
+                                            ...settings,
+                                            notificationPreferences: {
+                                                ...(settings.notificationPreferences || {}),
+                                                allowMarketing: e.target.checked,
+                                            },
+                                        })
+                                    }
+                                    className="w-4 h-4 accent-indigo-600"
+                                />
+                                Allow Marketing Push
+                            </label>
+                        </div>
                     </div>
                 </div>
 

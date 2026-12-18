@@ -196,6 +196,48 @@ export default function RemoteConfigPage() {
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm"
                             />
                         </div>
+                        <div>
+                            <label className="block text-xs text-slate-500 mb-1">Home Banner Title</label>
+                            <input
+                                type="text"
+                                value={rt.homeBannerTitle || ''}
+                                onChange={(e) =>
+                                    setRemoteConfig({
+                                        ...remoteConfig,
+                                        runtimeSettings: { ...rt, homeBannerTitle: e.target.value },
+                                    })
+                                }
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs text-slate-500 mb-1">Home Banner Subtitle</label>
+                            <input
+                                type="text"
+                                value={rt.homeBannerSubtitle || ''}
+                                onChange={(e) =>
+                                    setRemoteConfig({
+                                        ...remoteConfig,
+                                        runtimeSettings: { ...rt, homeBannerSubtitle: e.target.value },
+                                    })
+                                }
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs text-slate-500 mb-1">Scheduled Activation (optional)</label>
+                            <input
+                                type="datetime-local"
+                                value={remoteConfig.scheduledAt ? String(remoteConfig.scheduledAt).slice(0, 16) : ''}
+                                onChange={(e) =>
+                                    setRemoteConfig({
+                                        ...remoteConfig,
+                                        scheduledAt: e.target.value || null,
+                                    })
+                                }
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm"
+                            />
+                        </div>
                     </div>
                     <input
                         type="text"

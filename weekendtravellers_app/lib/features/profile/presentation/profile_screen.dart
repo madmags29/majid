@@ -6,6 +6,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/config/remote_config_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/widgets/wt_location_picker_sheet.dart';
@@ -30,6 +31,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _googleInitialized = false;
 
   Future<void> _signInWithGoogle() async {
+    final socialEnabled = ref.read(remoteConfigProvider).isFeatureEnabled('socialLogin');
+    if (!socialEnabled) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Google Sign-In is temporarily disabled by administrator.')),
+        );
+      }
+      return;
+    }
     if (_isSigningIn) return;
     setState(() => _isSigningIn = true);
     try {
@@ -63,6 +73,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       await storage.setUserToken(token);
       await storage.setUserData(user);
       await storage.setGuest(false);
+      ref.read(remoteConfigProvider.notifier).refresh();
 
       if (!mounted) return;
       setState(() {});

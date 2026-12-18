@@ -139,6 +139,37 @@ export default function MaintenancePage() {
                             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-sm"
                         />
                     </div>
+                    <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 space-y-3">
+                        <label className="flex items-center gap-2.5 text-sm font-semibold cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={Boolean(maint.scheduled)}
+                                onChange={(e) => setMaint({ ...maint, scheduled: e.target.checked })}
+                                className="w-4 h-4 accent-indigo-600"
+                            />
+                            <span>Enable Scheduled Maintenance Window</span>
+                        </label>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-xs text-slate-500 mb-1">Start Time</label>
+                                <input
+                                    type="datetime-local"
+                                    value={maint.startTime ? String(maint.startTime).slice(0, 16) : ''}
+                                    onChange={(e) => setMaint({ ...maint, startTime: e.target.value || null })}
+                                    className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-sm"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs text-slate-500 mb-1">End Time</label>
+                                <input
+                                    type="datetime-local"
+                                    value={maint.endTime ? String(maint.endTime).slice(0, 16) : ''}
+                                    onChange={(e) => setMaint({ ...maint, endTime: e.target.value || null })}
+                                    className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-sm"
+                                />
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <button
