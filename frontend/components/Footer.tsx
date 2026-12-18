@@ -23,13 +23,21 @@ const Footer = () => {
                         <p className="text-sm text-slate-400 mb-4">
                             Discover your perfect weekend getaway. Plan, save, and share your adventures with ease.
                         </p>
-                        <div className="flex space-x-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             <Link href="https://instagram.com/weekendtravellers.official" target="_blank" rel="noopener noreferrer" className="hover:text-pink-500 transition-colors p-2.5 rounded-lg hover:bg-white/5 min-w-[44px] min-h-[44px] flex items-center justify-center" aria-label="Follow Weekend Travellers on Instagram">
                                 <Instagram size={24} />
                             </Link>
                             <Link href="https://youtube.com/@weekendtravellers.official" target="_blank" rel="noopener noreferrer" className="hover:text-red-500 transition-colors p-2.5 rounded-lg hover:bg-white/5 min-w-[44px] min-h-[44px] flex items-center justify-center" aria-label="Subscribe to Weekend Travellers on YouTube">
                                 <Youtube size={24} />
                             </Link>
+                            <a
+                                href="https://play.google.com/store/apps/details?id=com.weekendtravellers"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white transition-colors min-h-[44px]"
+                            >
+                                Get Android App
+                            </a>
                         </div>
                     </div>
 

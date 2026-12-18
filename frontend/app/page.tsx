@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { MapPin, Search, Calendar } from 'lucide-react';
+import { MapPin, Search, Calendar, Smartphone, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import HomeClient from './HomeClient';
 import { API_URL, IS_BUILD } from '@/lib/config';
@@ -422,6 +422,105 @@ export default async function LandingPage() {
                     Read Editorial Policy
                   </Link>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Android App Download Section */}
+      <section id="android-app" className="py-20 px-6 relative z-20 border-t border-white/5 bg-gradient-to-b from-slate-950 to-slate-900/60">
+        <div className="max-w-6xl mx-auto">
+          <div className="rounded-[2.5rem] bg-gradient-to-br from-blue-950/60 via-slate-900/90 to-emerald-950/40 border border-blue-500/20 p-8 md:p-14 shadow-2xl grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-bold uppercase tracking-wider">
+                <Smartphone className="w-3.5 h-3.5" /> Official Android App
+              </div>
+              <h2 className="text-3xl md:text-5xl font-black tracking-tight text-white leading-tight">
+                Plan &amp; Access Trips Offline on <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">Android</span>
+              </h2>
+              <p className="text-slate-300 text-base md:text-lg leading-relaxed max-w-2xl">
+                Download the Weekend Travellers Android app to discover nearby getaways from your starting city, view interactive maps, and keep your saved weekend itineraries accessible even in low-network hill stations.
+              </p>
+              <ul className="grid sm:grid-cols-2 gap-3 text-sm text-slate-300">
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Offline saved trips &amp; guides</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Starting-city distance sorting</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Google (Gmail) &amp; Email sync</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Free 2–4 day itinerary builder</span>
+                </li>
+              </ul>
+              <div className="pt-2 flex flex-wrap items-center gap-4">
+                <a
+                  href="https://play.google.com/store/apps/details?id=com.weekendtravellers"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-3 px-6 py-3.5 rounded-2xl bg-white text-slate-950 hover:bg-slate-100 font-bold text-sm shadow-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+                >
+                  <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0" aria-hidden="true">
+                    <path fill="#4285F4" d="M3.61 1.814L13.793 12 3.61 22.186a1.77 1.77 0 0 1-.61-1.35V3.164c0-.525.228-1.015.61-1.35z" />
+                    <path fill="#34A853" d="M17.203 8.59L13.793 12l3.41 3.41 3.854-2.188c.69-.392.69-1.392 0-1.784L17.203 8.59z" />
+                    <path fill="#FBBC05" d="M3.61 22.186L13.793 12l3.41 3.41-12.14 6.893c-.526.298-1.124.222-1.453-.117z" />
+                    <path fill="#EA4335" d="M17.203 8.59L5.063 1.697c-.329-.339-.927-.415-1.453-.117L13.793 12l3.41-3.41z" />
+                  </svg>
+                  <span className="text-left leading-tight">
+                    <span className="block text-[10px] uppercase tracking-wider text-slate-600 font-bold">Get it on</span>
+                    <span className="block text-sm font-black">Google Play</span>
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-slate-600" />
+                </a>
+                <Link
+                  href="/explore/all"
+                  className="px-5 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-sm font-semibold transition-colors"
+                >
+                  Or Explore on Web
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 flex justify-center">
+              <div className="w-full max-w-xs rounded-[2rem] bg-slate-950/90 border border-slate-800 p-6 space-y-5 shadow-2xl">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-blue-400">WeekendTravellers</div>
+                    <div className="text-lg font-black text-white">Android App</div>
+                  </div>
+                  <div className="w-11 h-11 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center">
+                    <Smartphone className="w-5 h-5 text-blue-400" />
+                  </div>
+                </div>
+                <div className="space-y-3 text-xs text-slate-300">
+                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                    <span>Package</span>
+                    <code className="text-blue-300 font-mono">com.weekendtravellers</code>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                    <span>Platform</span>
+                    <span className="font-semibold text-white">Android (Google Play)</span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+                    <span>Price</span>
+                    <span className="font-semibold text-emerald-400">Free</span>
+                  </div>
+                </div>
+                <a
+                  href="https://play.google.com/store/apps/details?id=com.weekendtravellers"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full text-center py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors"
+                >
+                  Open in Google Play Store
+                </a>
               </div>
             </div>
           </div>
