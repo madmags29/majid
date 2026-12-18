@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "926978299259",
+    "project_id": "wt-app-af9b7",
+    "storage_bucket": "wt-app-af9b7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:926978299259:android:abd6673318af18c05599de",
+        "android_client_info": {
+          "package_name": "com.weekendtravellers"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAqpBWTMeuCVlzAsg_8p1qHDYUn8UO9LFY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
