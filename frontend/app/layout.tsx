@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import ScrollProgress from "@/components/ScrollProgress";
 import AuthHandler from "@/components/AuthHandler";
 import SmoothScroll from "@/components/SmoothScroll";
+import RemoteConfigGate from "@/components/RemoteConfigGate";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -258,6 +259,7 @@ export default function RootLayout({
           <ScrollProgress />
           <Footer />
           <CookieConsent />
+          <RemoteConfigGate />
         </SmoothScroll>
         <Toaster position="top-center" richColors toastOptions={{ className: '!z-[9999]' }} />
       </body>

@@ -24,6 +24,7 @@ export default function UserManagementPage() {
         name: string;
         email: string;
         googleId?: string;
+        role?: string;
         status: string;
         createdAt: string;
     }
@@ -53,6 +54,16 @@ export default function UserManagementPage() {
         e.preventDefault();
         setPage(1);
         fetchUsers();
+    };
+
+    const updateUserRole = async (id: string, role: string) => {
+        try {
+            await api.patch(`/control/users/${id}/role`, { role });
+            toast.success(`Role updated to ${role}`);
+            fetchUsers();
+        } catch {
+            toast.error('Failed to update user role');
+        }
     };
 
     const toggleUserStatus = async (id: string, currentStatus: string) => {
@@ -193,16 +204,32 @@ export default function UserManagementPage() {
                                         {format(new Date(user.createdAt), 'MMM dd, yyyy')}
                                     </td>
                                     <td className="px-6 py-4 text-right">
-                                        <button
-                                            onClick={() => toggleUserStatus(user._id, user.status)}
-                                            className={`p-2 rounded-lg transition-all duration-200 ${user.status === 'Active'
-                                                ? 'text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:shadow-sm'
-                                                : 'text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 hover:shadow-sm'
-                                                }`}
-                                            title={user.status === 'Active' ? 'Block User' : 'Unblock User'}
-                                        >
-                                            {user.status === 'Active' ? <UserX className="w-5 h-5" /> : <UserCheck className="w-5 h-5" />}
-                                        </button>
+                                        <div className="inline-flex items-center gap-2">
+                                            <select
+                                                value={user.role || 'user'}
+                                                onChange={(e) => updateUserRole(user._id, e.target.value)}
+                                                className="px-2 py-1 rounded-lg bg-slate-100 dark:bg-zinc-800 text-xs font-medium border border-slate-200 dark:border-zinc-700"
+                                                aria-label="User role"
+                                            >
+                                                <option value="user">User</option>
+                                                <option value="analyst">Analyst</option>
+                                                <option value="support_manager">Support</option>
+                                                <option value="marketing_manager">Marketing</option>
+                                                <option value="content_manager">Content</option>
+                                                <option value="admin">Admin</option>
+                                                <option value="super_admin">Super Admin</option>
+                                            </select>
+                                            <button
+                                                onClick={() => toggleUserStatus(user._id, user.status)}
+                                                className={`p-2 rounded-lg transition-all duration-200 ${user.status === 'Active'
+                                                    ? 'text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:shadow-sm'
+                                                    : 'text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 hover:shadow-sm'
+                                                    }`}
+                                                title={user.status === 'Active' ? 'Block User' : 'Unblock User'}
+                                            >
+                                                {user.status === 'Active' ? <UserX className="w-5 h-5" /> : <UserCheck className="w-5 h-5" />}
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}

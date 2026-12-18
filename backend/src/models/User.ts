@@ -21,10 +21,18 @@ const userSchema = new mongoose.Schema({
     appleId: { type: String },
     picture: { type: String },
     isAdmin: { type: Boolean, default: false },
+    role: {
+        type: String,
+        enum: ['super_admin', 'admin', 'content_manager', 'marketing_manager', 'support_manager', 'analyst', 'user'],
+        default: 'user',
+    },
     status: { type: String, enum: ['Active', 'Blocked'], default: 'Active' },
     phone: { type: String },
     location: { type: String },
     device: { type: String },
+    platform: { type: String, enum: ['android', 'ios', 'web', 'unknown'], default: 'unknown' },
+    appVersion: { type: String },
+    preferences: { type: mongoose.Schema.Types.Mixed, default: {} },
     lastActive: { type: Date, default: Date.now },
     createdAt: {
         type: Date,

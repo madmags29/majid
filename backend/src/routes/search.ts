@@ -2,6 +2,8 @@ import express from 'express';
 import { generateItinerary, generateSuggestions, updateItinerary } from '../services/ai';
 import { createClient } from 'pexels';
 import Cache from '../models/Cache';
+import { getOrCreateAppConfig } from '../models/AppControl';
+import { AIRequest } from '../models/Analytics';
 import { getFlightPrices, getHotelPrices } from '../services/travelpayouts';
 
 const router = express.Router();
@@ -108,8 +110,45 @@ router.post('/search', async (req, res) => {
 
         console.log(`[CACHE MISS] Generating new itinerary for: ${normalizedDestination} (${requestedDays} days)...`);
 
+        // Enforce Admin AI Kill Switch & Feature Flag & Daily Quota
+        const appCfg = await getOrCreateAppConfig().catch(() => null);
+        if (appCfg?.featureFlags?.aiItinerary === false || appCfg?.aiConfig?.emergencyDisabled) {
+            return res.status(503).json({
+                error: 'AI itinerary generation is temporarily paused by administrator.',
+            });
+        }
+        if (appCfg?.aiConfig?.dailyRequestLimit) {
+            const startOfDay = new Date();
+            startOfDay.setHours(0, 0, 0, 0);
+            const todayCount = await AIRequest.countDocuments({ timestamp: { $gte: startOfDay } });
+            if (todayCount >= appCfg.aiConfig.dailyRequestLimit) {
+                return res.status(429).json({
+                    error: 'Daily AI itinerary quota reached. Please try again tomorrow.',
+                });
+            }
+        }
+
         // 1. Generate Itinerary
-        const itinerary = await generateItinerary(destination, requestedDays, interests, req.body.origin, startDate || date, endDate);
+        const aiStart = Date.now();
+        let itinerary;
+        try {
+            itinerary = await generateItinerary(destination, requestedDays, interests, req.body.origin, startDate || date, endDate);
+            await AIRequest.create({
+                requestType: 'itinerary_search',
+                prompt: `${normalizedDestination} (${requestedDays}d)`,
+                responseTime: Date.now() - aiStart,
+                status: 'success',
+            }).catch(() => null);
+        } catch (aiErr: any) {
+            await AIRequest.create({
+                requestType: 'itinerary_search',
+                prompt: `${normalizedDestination} (${requestedDays}d)`,
+                responseTime: Date.now() - aiStart,
+                status: 'fail',
+                error: aiErr?.message || 'AI generation failed',
+            }).catch(() => null);
+            throw aiErr;
+        }
 
         // 2. Fetch Images for Activities
         await enrichmentWithImages(itinerary);

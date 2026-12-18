@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/constants/app_constants.dart';
 import 'core/storage/local_storage_service.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/app_control_gate.dart';
 import 'firebase_options.dart';
 import 'routing/app_router.dart';
 import 'shared/providers/app_providers.dart';
@@ -64,6 +65,9 @@ class WeekendTravellersApp extends ConsumerWidget {
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
       routerConfig: AppRouter.router,
+      builder: (context, child) {
+        return AppControlGate(child: child ?? const SizedBox.shrink());
+      },
     );
   }
 }

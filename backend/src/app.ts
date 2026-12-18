@@ -10,6 +10,8 @@ import weatherRouter from './routes/weather';
 import destinationsRouter from './routes/destinations';
 import contactRouter from './routes/contact';
 import adminRouter from './routes/admin';
+import adminControlRouter from './routes/adminControl';
+import appConfigRouter from './routes/appConfig';
 import blogRouter from './routes/blog';
 import { seedInitialKeywords } from './services/blogService';
 
@@ -73,6 +75,8 @@ app.use('/api/trips', tripsRouter);
 app.use('/api', weatherRouter);
 app.use('/api', contactRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/admin/control', adminControlRouter);
+app.use('/api/app', appConfigRouter);
 app.use('/api', blogRouter);
 
 // Global Error Handling Middleware
