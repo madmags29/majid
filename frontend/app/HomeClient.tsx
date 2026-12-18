@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, MapPin } from 'lucide-react';
+import { Search, MapPin, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -253,7 +253,18 @@ export default function HomeClient({ initialBlogPosts }: { initialBlogPosts: unk
             </div>
           </Link>
         </div>
-        <nav className="flex items-center gap-4">
+        <nav className="flex items-center gap-2 sm:gap-4">
+          <a
+            href="https://play.google.com/store/apps/details?id=com.weekendtravellers"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-emerald-200 hover:text-white text-xs sm:text-sm font-semibold transition-all shrink-0"
+            aria-label="Download Weekend Travellers Android App on Google Play"
+          >
+            <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-300 shrink-0" />
+            <span className="hidden sm:inline">Android App</span>
+            <span className="sm:hidden">App</span>
+          </a>
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

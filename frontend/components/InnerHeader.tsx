@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, User, LogIn, Calendar, LogOut, Heart, Share2 } from 'lucide-react';
+import { ArrowLeft, User, LogIn, Calendar, LogOut, Heart, Share2, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import dynamic from 'next/dynamic';
@@ -111,6 +111,18 @@ export default function InnerHeader({
 
             <div className="flex items-center gap-2 shrink-0">
                 {actions}
+
+                <a
+                    href="https://play.google.com/store/apps/details?id=com.weekendtravellers"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 hover:text-white text-xs sm:text-sm font-semibold transition-all shrink-0"
+                    aria-label="Download Weekend Travellers Android App on Google Play"
+                >
+                    <Smartphone className="w-3.5 h-3.5 shrink-0" />
+                    <span className="hidden sm:inline">Android App</span>
+                    <span className="sm:hidden">App</span>
+                </a>
 
                 <Link
                     href="/blog"
