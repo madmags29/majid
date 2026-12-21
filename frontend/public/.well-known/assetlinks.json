@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.weekendtravellers",
+      "sha256_cert_fingerprints": [
+        "E5:80:12:76:CF:33:2E:9F:F6:9A:E1:48:E0:4E:03:01:72:E7:15:36:DE:6A:16:33:19:A7:86:D5:43:48:1C:89"
+      ]
+    }
+  }
+]
