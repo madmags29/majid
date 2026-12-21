@@ -9,6 +9,7 @@ node_modules/
 backend/.env
 backend/dist/
 backend/coverage/
+*firebase-adminsdk*.json
 
 # Frontend
 frontend/.next/
