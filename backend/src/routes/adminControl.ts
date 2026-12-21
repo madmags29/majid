@@ -13,6 +13,7 @@ import {
 } from '../models/AppControl';
 import { AIRequest, UserSession, SystemLog } from '../models/Analytics';
 import { User } from '../models/User';
+import { getFcmStatus, sendFcmNotification } from '../services/fcm';
 
 const router = express.Router();
 router.use(adminAuth);
@@ -703,9 +704,11 @@ router.get('/notifications', async (req, res) => {
             notificationsEnabled: true,
             fcmToken: { $ne: '' },
         });
+        const fcmStatus = getFcmStatus();
         res.json({
             campaigns,
-            fcmConfigured: Boolean(process.env.FCM_SERVER_KEY),
+            fcmConfigured: fcmStatus.configured,
+            fcmMode: fcmStatus.mode,
             fcmReadyDevices,
         });
     } catch (error) {
@@ -741,44 +744,40 @@ router.post(
             let failedCount = 0;
             let failureReason = '';
 
+            let preGeneratedId: any = undefined;
+            const fcmStatus = getFcmStatus();
             if (scheduledAt && new Date(scheduledAt) > new Date()) {
                 status = 'scheduled';
-            } else if (!process.env.FCM_SERVER_KEY) {
+            } else if (!fcmStatus.configured) {
                 status = 'failed';
-                failureReason = 'FCM_SERVER_KEY is not configured in backend environment variables.';
+                failureReason =
+                    'Firebase Cloud Messaging credentials are not configured. Set FIREBASE_SERVICE_ACCOUNT_JSON (FCM HTTP v1) or FCM_SERVER_KEY in backend environment variables.';
             } else if (tokens.length === 0) {
                 status = 'failed';
                 failureReason = 'No registered devices matched the target audience with active FCM tokens.';
             } else {
-                sentCount = tokens.length;
-                try {
-                    const fcmRes = await axios.post(
-                        'https://fcm.googleapis.com/fcm/send',
-                        {
-                            registration_ids: tokens.slice(0, 1000),
-                            notification: { title, body },
-                            data: { deepLink, category },
-                        },
-                        {
-                            headers: {
-                                Authorization: `key=${process.env.FCM_SERVER_KEY}`,
-                                'Content-Type': 'application/json',
-                            },
-                            timeout: 10000,
-                        }
-                    );
-                    const fcmData = fcmRes.data as any;
-                    deliveredCount = Number(fcmData?.success || 0);
-                    failedCount = Number(fcmData?.failure || 0);
-                    status = failedCount > 0 && deliveredCount > 0 ? 'partial' : deliveredCount > 0 ? 'sent' : 'failed';
-                } catch (err: any) {
-                    status = 'failed';
-                    failedCount = tokens.length;
-                    failureReason = err?.message || 'FCM dispatch failed';
-                }
+                const mongooseMod = (await import('mongoose')).default;
+                preGeneratedId = new mongooseMod.Types.ObjectId();
+                const fcmResult = await sendFcmNotification({
+                    tokens,
+                    title,
+                    body,
+                    data: { deepLink, category, campaignId: String(preGeneratedId) },
+                });
+                sentCount = fcmResult.sentCount;
+                deliveredCount = fcmResult.deliveredCount;
+                failedCount = fcmResult.failedCount;
+                failureReason = fcmResult.failureReason;
+                status =
+                    failedCount > 0 && deliveredCount > 0
+                        ? 'partial'
+                        : deliveredCount > 0
+                        ? 'sent'
+                        : 'failed';
             }
 
             const campaign = await PushNotificationCampaign.create({
+                ...(preGeneratedId ? { _id: preGeneratedId } : {}),
                 title,
                 body,
                 targetPlatform,

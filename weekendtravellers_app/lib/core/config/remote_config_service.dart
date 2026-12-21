@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/app_constants.dart';
+import '../notifications/fcm_service.dart';
 import '../../shared/providers/app_providers.dart';
 
 class RemoteAppConfig {
@@ -158,6 +159,8 @@ class RemoteConfigNotifier extends Notifier<RemoteAppConfig> {
           'appVersion': AppConstants.appVersion,
           'buildNumber': 4,
           'osVersion': kIsWeb ? 'web' : Platform.operatingSystemVersion,
+          'fcmToken': FcmService.latestToken ?? '',
+          'notificationsEnabled': FcmService.notificationsEnabled,
           'userId': storage.getUserData()?['_id'] ?? storage.getUserData()?['id'],
         },
       ).catchError((_) => response);

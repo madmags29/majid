@@ -15,6 +15,7 @@ export default function NotificationsPage() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const [campaigns, setCampaigns] = useState<any[]>([]);
     const [fcmConfigured, setFcmConfigured] = useState(false);
+    const [fcmMode, setFcmMode] = useState<'http_v1' | 'legacy' | 'none'>('none');
     const [fcmReadyDevices, setFcmReadyDevices] = useState(0);
     const [loading, setLoading] = useState(true);
     const [sending, setSending] = useState(false);
@@ -34,6 +35,7 @@ export default function NotificationsPage() {
             const res = await api.get('/control/notifications');
             setCampaigns(res.data.campaigns || []);
             setFcmConfigured(Boolean(res.data.fcmConfigured));
+            setFcmMode(res.data.fcmMode || 'none');
             setFcmReadyDevices(res.data.fcmReadyDevices || 0);
         } catch {
             toast.error('Failed to load notification campaigns');
@@ -79,7 +81,7 @@ export default function NotificationsPage() {
                         Push Notification Management (FCM)
                     </h1>
                     <p className="text-sm text-slate-500 mt-1">
-                        {fcmReadyDevices} opted-in devices with active FCM tokens · FCM Key: {fcmConfigured ? 'Configured' : 'Not Configured'}
+                        {fcmReadyDevices} opted-in devices with active FCM tokens · FCM Mode: {fcmConfigured ? (fcmMode === 'http_v1' ? 'HTTP v1 (Service Account)' : 'Legacy Server Key') : 'Not Configured'}
                     </p>
                 </div>
             </div>
@@ -88,7 +90,7 @@ export default function NotificationsPage() {
                 <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-3 text-sm text-amber-300">
                     <AlertCircle className="w-5 h-5 shrink-0" />
                     <span>
-                        <code>FCM_SERVER_KEY</code> is not set in backend environment variables. Campaigns will be logged with exact failure diagnostics until configured.
+                        Set <code>FIREBASE_SERVICE_ACCOUNT_JSON</code> (or <code>FIREBASE_PROJECT_ID</code> + <code>FIREBASE_CLIENT_EMAIL</code> + <code>FIREBASE_PRIVATE_KEY</code>) in backend environment variables to enable FCM HTTP v1 delivery.
                     </span>
                 </div>
             )}
