@@ -29,6 +29,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return res.status(401).json({ error: 'Unauthorized' });
     }
 
+    // Pause automated AI blog publishing unless explicitly enabled
+    if (process.env.ENABLE_AUTO_BLOG !== 'true') {
+        return res.status(200).json({
+            success: true,
+            skipped: true,
+            message: 'Auto-blogging is paused for editorial quality review.',
+        });
+    }
+
     try {
         await connectDB();
 

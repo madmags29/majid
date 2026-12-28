@@ -414,6 +414,38 @@ export default async function BlogPostDetail({ params }: Props) {
                         </section>
                     )}
 
+                    {/* Official Sources & Editorial Verification */}
+                    {parsedContent?.sources && Array.isArray(parsedContent.sources) && parsedContent.sources.length > 0 && (
+                        <section className="my-12 p-6 md:p-8 rounded-3xl bg-slate-900/50 border border-slate-800 space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                                    <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                                    Sources &amp; Official References
+                                </h3>
+                                {parsedContent.lastVerified && (
+                                    <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
+                                        Verified {parsedContent.lastVerified}
+                                    </span>
+                                )}
+                            </div>
+                            <ul className="space-y-2 text-sm text-slate-300">
+                                {parsedContent.sources.map((src: { label: string; url: string }, idx: number) => (
+                                    <li key={idx} className="flex items-start gap-2">
+                                        <span className="text-blue-400 font-bold">{idx + 1}.</span>
+                                        <a
+                                            href={src.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-blue-400 hover:underline break-all"
+                                        >
+                                            {src.label}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+
                     {/* Interactive AI Trip Planner Callout */}
                     <div className="my-16 p-8 md:p-10 rounded-[2.5rem] bg-gradient-to-br from-blue-900/30 via-purple-900/20 to-slate-900 border border-blue-500/30 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl">
                         <div>
